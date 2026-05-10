@@ -1,0 +1,227 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #ffffff;
+  --surface: #f8f7f5;
+  --surface2: #f0ede8;
+  --border: #e5e0d8;
+  --text: #1a1614;
+  --text2: #6b6560;
+  --accent: #c9a96e;
+  --accent2: #8b6914;
+  --danger: #c0392b;
+  --success: #27ae60;
+  --warning: #e67e22;
+  --info: #2980b9;
+}
+
+.dark {
+  --bg: #0f0e0c;
+  --surface: #1a1814;
+  --surface2: #242018;
+  --border: #2e2a22;
+  --text: #f5f0e8;
+  --text2: #9b9288;
+  --accent: #c9a96e;
+  --accent2: #e8c98a;
+  --danger: #e74c3c;
+  --success: #2ecc71;
+  --warning: #f39c12;
+  --info: #3498db;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', 'Cairo', sans-serif;
+}
+
+[dir="rtl"] body {
+  font-family: 'Cairo', 'DM Sans', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.glass {
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #1a1614;
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-weight: 600;
+  transition: all 0.2s;
+  cursor: pointer;
+  border: none;
+  font-size: 14px;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-weight: 500;
+  transition: all 0.2s;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  font-size: 14px;
+}
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+.input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.2s;
+  font-family: inherit;
+}
+.input:focus { border-color: var(--accent); }
+.input::placeholder { color: var(--text2); }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeIn 0.25s ease forwards; }
+
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.slide-up { animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+.status-pending { background: rgba(243,156,18,0.15); color: #f39c12; }
+.status-confirmed { background: rgba(52,152,219,0.15); color: #3498db; }
+.status-shipped { background: rgba(155,89,182,0.15); color: #9b59b6; }
+.status-delivered { background: rgba(46,204,113,0.15); color: #2ecc71; }
+.status-cancelled { background: rgba(231,76,60,0.15); color: #e74c3c; }
+.status-paid { background: rgba(155,89,182,0.15); color: #9b59b6; }
+.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Viewport-safe modal system: always visible, above bottom nav, scrolls inside the form. */
+.admin-modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10000 !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)) !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain !important;
+  touch-action: none;
+}
+
+.admin-modal-panel {
+  position: relative !important;
+  z-index: 10001 !important;
+  width: min(100%, 920px) !important;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  border-radius: 24px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y;
+  scroll-behavior: smooth;
+}
+
+/* Keep modal headers visible while the form body scrolls. */
+.admin-modal-panel > .sticky {
+  top: 0 !important;
+}
+
+/* Chrome/Android: lock the page behind modals, including the internal app scroller. */
+body:has(.admin-modal-backdrop),
+html:has(.admin-modal-backdrop) {
+  overflow: hidden !important;
+}
+
+@media (max-width: 768px), (max-height: 720px) {
+  .admin-modal-backdrop {
+    place-items: start center !important;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)) !important;
+  }
+
+  .admin-modal-panel {
+    width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    border-radius: 20px;
+  }
+}
+
+.admin-touch-button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+@media (max-width: 480px) {
+  .admin-modal-backdrop {
+    align-items: center;
+    padding: 10px;
+  }
+
+  .admin-modal-panel {
+    max-height: calc(100dvh - 20px);
+    border-radius: 20px;
+  }
+
+  .btn-primary,
+  .btn-ghost,
+  .input {
+    min-height: 44px;
+  }
+}
+
+/* Final override: modal must stay above the bottom navigation and scroll inside the card. */
+.admin-modal-backdrop {
+  z-index: 10000 !important;
+  display: grid !important;
+  place-items: center !important;
+  overflow: hidden !important;
+  touch-action: none !important;
+}
+
+.admin-modal-panel {
+  z-index: 10001 !important;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  overflow-y: auto !important;
+  touch-action: pan-y !important;
+}
+
+@media (max-width: 768px), (max-height: 720px) {
+  .admin-modal-backdrop {
+    place-items: start center !important;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)) !important;
+  }
+
+  .admin-modal-panel {
+    width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  }
+}
