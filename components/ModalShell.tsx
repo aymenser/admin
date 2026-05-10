@@ -2,7 +2,8 @@
 
 import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 interface ModalShellProps {
   title?: string
@@ -13,11 +14,20 @@ interface ModalShellProps {
 
 export default function ModalShell({ title, children, onClose, maxWidthClass = 'max-w-2xl' }: ModalShellProps) {
   const panelRef = useRef<HTMLDivElement>(null)
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  useEffect(() => {
+    if (!mounted) return undefined
+
     const previousBodyOverflow = document.body.style.overflow
     const previousHtmlOverflow = document.documentElement.style.overflow
 
+    document.body.classList.add('admin-modal-open')
+    document.documentElement.classList.add('admin-modal-open')
     document.body.style.overflow = 'hidden'
     document.documentElement.style.overflow = 'hidden'
 
@@ -34,12 +44,14 @@ export default function ModalShell({ title, children, onClose, maxWidthClass = '
     return () => {
       window.cancelAnimationFrame(frame)
       window.removeEventListener('keydown', handleKeyDown)
+      document.body.classList.remove('admin-modal-open')
+      document.documentElement.classList.remove('admin-modal-open')
       document.body.style.overflow = previousBodyOverflow
       document.documentElement.style.overflow = previousHtmlOverflow
     }
-  }, [onClose])
+  }, [mounted, onClose])
 
-  return (
+  const modal = (
     <div
       className="admin-modal-backdrop"
       role="dialog"
@@ -49,7 +61,7 @@ export default function ModalShell({ title, children, onClose, maxWidthClass = '
     >
       <div
         ref={panelRef}
-        className={`admin-modal-panel w-full ${maxWidthClass} p-5 animate-in shadow-2xl`}
+        className={`admin-modal-panel w-full ${maxWidthClass} p-5 shadow-2xl`}
         style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
       >
         {title !== undefined && (
@@ -73,4 +85,7 @@ export default function ModalShell({ title, children, onClose, maxWidthClass = '
       </div>
     </div>
   )
+
+  if (!mounted) return null
+  return createPortal(modal, document.body)
 }

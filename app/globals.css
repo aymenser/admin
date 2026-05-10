@@ -103,10 +103,11 @@ body {
 .input::placeholder { color: var(--text2); }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-.animate-in { animation: fadeIn 0.25s ease forwards; }
+/* Keep animation opacity-only. A final transform on page containers breaks fixed modals inside Android/Chrome. */
+.animate-in { animation: fadeIn 0.2s ease forwards; }
 
 @keyframes slideUp {
   from { transform: translateY(100%); opacity: 0; }
@@ -223,5 +224,71 @@ html:has(.admin-modal-backdrop) {
   .admin-modal-panel {
     width: calc(100vw - 16px) !important;
     max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  }
+}
+
+
+/* === Final modal viewport fix ===
+   Modals must never be positioned relative to an animated/scrollable page section.
+   Keep the dark overlay above the bottom nav and make the white card the only scroll area.
+*/
+body.admin-modal-open,
+html.admin-modal-open {
+  overflow: hidden !important;
+  height: 100% !important;
+}
+
+.admin-modal-backdrop {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  z-index: 2147483000 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+  isolation: isolate !important;
+}
+
+.admin-modal-panel {
+  position: relative !important;
+  z-index: 2147483001 !important;
+  max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom))) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+}
+
+.admin-modal-panel input,
+.admin-modal-panel textarea,
+.admin-modal-panel select,
+.admin-modal-panel button,
+.admin-modal-panel label {
+  touch-action: manipulation;
+}
+
+@media (max-width: 768px), (max-height: 760px) {
+  .admin-modal-backdrop {
+    align-items: flex-start !important;
+    justify-content: center !important;
+    padding-top: max(8px, env(safe-area-inset-top)) !important;
+    padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+  }
+
+  .admin-modal-panel {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    border-radius: 20px !important;
   }
 }
